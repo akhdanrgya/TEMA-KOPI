@@ -2,12 +2,12 @@
 
 Aplikasi Android (Kotlin + Jetpack Compose) dan REST API (Laravel + MySQL) untuk toko green bean Arabica TEMA. Proyek ini adalah Tugas Besar Pengembangan Aplikasi Bergerak.
 
-| Anggota | Modul | Package Android | Backend |
-|---|---|---|---|
-| Adan | Auth, Profil, Alamat | `module_auth` | `AuthController`, `AddressController`, `routes/api_auth.php` |
-| Rico | Katalog, Admin Produk | `module_catalog` | `ProductController`, `routes/api_catalog.php` |
-| Rey | Keranjang, Checkout | `module_cart` | `CartController`, `routes/api_cart.php` |
-| Faiz | Pesanan, Admin Pesanan | `module_order` | `OrderController`, `routes/api_order.php` |
+| Anggota | Modul                  | Package Android  | Backend                                                      |
+| ------- | ---------------------- | ---------------- | ------------------------------------------------------------ |
+| Adan    | Auth, Profil, Alamat   | `module_auth`    | `AuthController`, `AddressController`, `routes/api_auth.php` |
+| Rico    | Katalog, Admin Produk  | `module_catalog` | `ProductController`, `routes/api_catalog.php`                |
+| Rey     | Keranjang, Checkout    | `module_cart`    | `CartController`, `routes/api_cart.php`                      |
+| Faiz    | Pesanan, Admin Pesanan | `module_order`   | `OrderController`, `routes/api_order.php`                    |
 
 Setiap anggota hanya mengubah file modulnya sendiri. Kalau perlu mengubah kontrak bersama (folder `core/`, migrasi/model, format respons JSON, daftar endpoint, atau route modul lain), diskusikan dulu di grup.
 
@@ -95,11 +95,11 @@ Cek dengan membuka `http://127.0.0.1:8000/api/products`.
 
 ### Akun seed
 
-| Peran | Email | Password |
-|---|---|---|
-| ADMIN | admin@tema.id | admin12345 |
+| Peran | Email            | Password    |
+| ----- | ---------------- | ----------- |
+| ADMIN | admin@tema.id    | admin12345  |
 | BUYER | roastery@tema.id | password123 |
-| BUYER | kafe@tema.id | password123 |
+| BUYER | kafe@tema.id     | password123 |
 
 Seeder juga membuat 4 kategori, 4 produk (sesuai price list TEMA), alamat, dan 4 pesanan contoh berbagai status.
 
@@ -142,7 +142,7 @@ Composable Screen  ──(event)──▶  ViewModel  ──▶  Repository (int
       └──── StateFlow<UiState> ◀─────┘                 └── FakeXxxRepository (data dummy, untuk M1/test)
 ```
 
-- **MVVM + Repository.** ViewModel hanya bergantung pada *interface* repository, tidak pernah langsung ke Retrofit.
+- **MVVM + Repository.** ViewModel hanya bergantung pada _interface_ repository, tidak pernah langsung ke Retrofit.
 - **UiState.** `core/ui/UiState.kt` berisi `Idle`, `Loading`, `Success(data)`, dan `Error(message)`. Setiap layar wajib menampilkan loading dan error; pakai `LoadingContent`, `ErrorContent`, dan `EmptyContent` dari `core/ui/components/StateContent.kt`.
 - **Tidak ada logika bisnis di Composable.** Validasi, kalkulasi, dan pemanggilan API dilakukan di ViewModel. Composable hanya menampilkan state dan meneruskan event.
 - **Panggilan API** dibungkus `safeApiCall { api.xxx() }` sehingga hasilnya `Result<T>`. Kalau gagal, isinya `ApiException(message, code, fieldErrors)`; `fieldErrors` berisi pesan validasi 422 per field dan bisa ditampilkan di bawah input.
@@ -176,36 +176,37 @@ Ganti `RemoteProductRepository` dengan `FakeProductRepository` kalau ingin menco
 Semua endpoint berawalan `/api` dan memakai format respons yang sama:
 
 ```json
-{ "success": true, "message": "Login berhasil", "data": { }, "errors": null }
+{ "success": true, "message": "Login berhasil", "data": {}, "errors": null }
 ```
 
 Kode HTTP: `200` OK, `201` dibuat, `401` tanpa/invalid token, `403` role salah, `404` tidak ditemukan, `422` validasi gagal (detail di `errors`), `500` error server.
 
-| Modul | Method | Endpoint | Akses |
-|---|---|---|---|
-| Auth | POST | `/register` | publik |
-| Auth | POST | `/login` (field `email` bisa diisi email atau nomor HP) | publik |
-| Auth | POST | `/logout` | login |
-| Auth | GET / PUT | `/profile` | login |
-| Auth | GET / POST | `/addresses` | login |
-| Auth | PUT / DELETE | `/addresses/{id}` | login (milik sendiri) |
-| Katalog | GET | `/categories` | publik |
-| Katalog | GET | `/products?search=&category_id=&sort=price_asc\|price_desc` | publik |
-| Katalog | GET | `/products/{id}` | publik |
-| Katalog | POST | `/products` (multipart, `image` opsional) | ADMIN |
-| Katalog | PUT | `/products/{id}` (multipart: kirim POST + `_method=PUT`) | ADMIN |
-| Katalog | DELETE | `/products/{id}` | ADMIN |
-| Keranjang | GET / POST | `/cart` | login |
-| Keranjang | PUT / DELETE | `/cart/{productId}` | login |
-| Keranjang | POST | `/checkout` (`address_id`, `payment_method` TRANSFER\|COD, `notes`) | login |
-| Pesanan | GET | `/orders`, `/orders/{id}` | login |
-| Pesanan | PUT | `/orders/{id}/cancel` (hanya PENDING) | login |
-| Pesanan | POST | `/orders/{id}/payment-proof` (multipart `image`, hanya TRANSFER + PENDING) | login |
-| Pesanan | GET | `/admin/orders?status=` | ADMIN |
-| Pesanan | PUT | `/admin/orders/{id}/status` | ADMIN |
-| Dev | GET | `/dev/token/{userId}` (hanya `APP_ENV=local`) | **hapus di M3** |
+| Modul     | Method       | Endpoint                                                                   | Akses                 |
+| --------- | ------------ | -------------------------------------------------------------------------- | --------------------- |
+| Auth      | POST         | `/register`                                                                | publik                |
+| Auth      | POST         | `/login` (field `email` bisa diisi email atau nomor HP)                    | publik                |
+| Auth      | POST         | `/logout`                                                                  | login                 |
+| Auth      | GET / PUT    | `/profile`                                                                 | login                 |
+| Auth      | GET / POST   | `/addresses`                                                               | login                 |
+| Auth      | PUT / DELETE | `/addresses/{id}`                                                          | login (milik sendiri) |
+| Katalog   | GET          | `/categories`                                                              | publik                |
+| Katalog   | GET          | `/products?search=&category_id=&sort=price_asc\|price_desc`                | publik                |
+| Katalog   | GET          | `/products/{id}`                                                           | publik                |
+| Katalog   | POST         | `/products` (multipart, `image` opsional)                                  | ADMIN                 |
+| Katalog   | PUT          | `/products/{id}` (multipart: kirim POST + `_method=PUT`)                   | ADMIN                 |
+| Katalog   | DELETE       | `/products/{id}`                                                           | ADMIN                 |
+| Keranjang | GET / POST   | `/cart`                                                                    | login                 |
+| Keranjang | PUT / DELETE | `/cart/{productId}`                                                        | login                 |
+| Keranjang | POST         | `/checkout` (`address_id`, `payment_method` TRANSFER\|COD, `notes`)        | login                 |
+| Pesanan   | GET          | `/orders`, `/orders/{id}`                                                  | login                 |
+| Pesanan   | PUT          | `/orders/{id}/cancel` (hanya PENDING)                                      | login                 |
+| Pesanan   | POST         | `/orders/{id}/payment-proof` (multipart `image`, hanya TRANSFER + PENDING) | login                 |
+| Pesanan   | GET          | `/admin/orders?status=`                                                    | ADMIN                 |
+| Pesanan   | PUT          | `/admin/orders/{id}/status`                                                | ADMIN                 |
+| Dev       | GET          | `/dev/token/{userId}` (hanya `APP_ENV=local`)                              | **hapus di M3**       |
 
 Aturan bisnis penting:
+
 - Checkout berjalan dalam `DB::transaction`: stok dicek dan dikunci (`lockForUpdate`), stok dikurangi, item pesanan dibuat, lalu keranjang dikosongkan.
 - Transisi status pesanan: `PENDING → PAID / CANCELLED`, `PAID → PROCESSING / CANCELLED`, `PROCESSING → SHIPPED`, `SHIPPED → DONE`. Pembatalan mengembalikan stok.
 - `order_items` menyimpan salinan nama dan harga produk, sehingga riwayat pesanan tidak berubah walaupun harga produk diubah atau produknya dihapus.
@@ -250,4 +251,5 @@ Sebagian besar kode awal proyek ini dibuat dengan bantuan Claude Code (Anthropic
 
 ## Kontak TEMA
 
-WhatsApp 08777-9339-021 · Instagram `tema.Office_`
+WhatsApp 08777-9339-021  
+Instagram `tema.Office_`
